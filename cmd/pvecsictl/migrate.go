@@ -118,6 +118,11 @@ func (c *migrateCmd) runMigration(cmd *cobra.Command, args []string) (retErr err
 		return fmt.Errorf("persistentvolumeclaims %s is already on proxmox node %s", pvc, node)
 	}
 
+	// The restore VM owns the disk, and the volume ID rebuilt below would lose that.
+	if vol.Restored() {
+		return fmt.Errorf("persistentvolumeclaims %s was restored from a VM snapshot and cannot be moved", pvc)
+	}
+
 	cluster, err := c.pclient.Get(vol.Cluster())
 	if err != nil {
 		return fmt.Errorf("failed to get Proxmox cluster: %v", err)
